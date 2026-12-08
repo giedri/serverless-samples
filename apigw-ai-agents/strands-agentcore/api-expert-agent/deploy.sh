@@ -11,7 +11,7 @@ set -e
 # Configuration
 AGENT_NAME="${AGENT_NAME:-api-expert-agent}"
 ENTRYPOINT="${ENTRYPOINT:-src/main.py}"
-PYTHON_RUNTIME="${PYTHON_RUNTIME:-PYTHON_3_12}"
+PYTHON_RUNTIME="${PYTHON_RUNTIME:-PYTHON_3_14}"
 REQUIREMENTS_FILE="${REQUIREMENTS_FILE:-src/requirements.txt}"
 AWS_REGION="${AWS_REGION:-us-west-2}"
 BEDROCK_MODEL="${BEDROCK_MODEL:-amazon.nova-pro-v1:0}"

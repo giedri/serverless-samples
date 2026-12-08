@@ -245,7 +245,7 @@ Resources:
     Properties:
       Handler: index.handler
       Role: !GetAtt LambdaExecutionRole.Arn
-      Runtime: python3.9
+      Runtime: python3.14
       Timeout: 300
       MemorySize: 256
       Environment:
@@ -263,7 +263,7 @@ Resources:
           import hmac
           import hashlib
           import os
-          from datetime import datetime
+          from datetime import datetime, timezone
 
           def sign(key, msg):
               return hmac.new(key, msg.encode('utf-8'), hashlib.sha256).digest()
@@ -284,7 +284,7 @@ Resources:
               session_token = credentials.token
               
               # Create a date for headers and the credential string
-              t = datetime.utcnow()
+              t = datetime.now(timezone.utc)
               amzdate = t.strftime('%Y%m%dT%H%M%SZ')
               datestamp = t.strftime('%Y%m%d')
               
@@ -583,7 +583,7 @@ Resources:
     Properties:
       Handler: index.handler
       Role: !GetAtt LambdaExecutionRole.Arn
-      Runtime: python3.9
+      Runtime: python3.14
       Timeout: 900
       Code:
         ZipFile: |

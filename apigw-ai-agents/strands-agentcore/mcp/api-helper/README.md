@@ -13,7 +13,7 @@ API Helper is a Kiro extension that provides expert guidance and tools for API d
 
 ### Prerequisites
 
-- Python 3.13 or higher
+- Python 3.14 or higher
 - [uv](https://docs.astral.sh/uv/) - Fast Python package manager
 - AWS CLI configured with appropriate permissions
 - Amazon Bedrock agents configured and accessible

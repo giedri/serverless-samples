@@ -1,8 +1,8 @@
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 # SPDX-License-Identifier: MIT-0
 
+import aws_cdk as cdk
 from aws_cdk import (
-    core as cdk,
     aws_dynamodb as ddb,
     aws_lambda as lmbd,
     aws_apigatewayv2 as httpapi,
@@ -10,21 +10,22 @@ from aws_cdk import (
     aws_sns as sns,
     aws_cloudwatch as cwl
 )
-from aws_cdk.aws_lambda_python import PythonFunction
-from aws_cdk.aws_apigatewayv2_integrations import LambdaProxyIntegration
+from aws_cdk.aws_lambda_python_alpha import PythonFunction
+from aws_cdk.aws_apigatewayv2_integrations import HttpLambdaIntegration
 from aws_cdk.aws_apigatewayv2_authorizers import HttpLambdaAuthorizer
 from aws_cdk.aws_cloudwatch_actions import SnsAction
+from constructs import Construct
 
 
 class ServerlessApiStack(cdk.Stack):
 
-    def __init__(self, scope: cdk.Construct, construct_id: str, cognito_stack_name="", **kwargs) -> None:
+    def __init__(self, scope: Construct, construct_id: str, cognito_stack_name="", **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
         self.cognito_stack_name = cognito_stack_name
         # check if Cognito stack name was passed as a stack parameter instead
         if cognito_stack_name == "":
-            upload_bucket_name = cdk.CfnParameter(self, "CognitoStackName", type="String",
+            cdk.CfnParameter(self, "CognitoStackName", type="String",
                                                   description="The name of the Cognito stack to be used by API Lambda Authorizer.")
         # use default value if nothing else works
         if cognito_stack_name == "":
@@ -69,7 +70,7 @@ class ServerlessApiStack(cdk.Stack):
                                                    entry='src/api',
                                                    index='locations.py',
                                                    handler='lambda_handler',
-                                                   runtime=lmbd.Runtime.PYTHON_3_9,
+                                                   runtime=lmbd.Runtime.PYTHON_3_14,
                                                    memory_size=1024,
                                                    tracing=lmbd.Tracing.ACTIVE,
                                                    environment={
@@ -84,7 +85,7 @@ class ServerlessApiStack(cdk.Stack):
                                                    entry='src/api',
                                                    index='resources.py',
                                                    handler='lambda_handler',
-                                                   runtime=lmbd.Runtime.PYTHON_3_9,
+                                                   runtime=lmbd.Runtime.PYTHON_3_14,
                                                    memory_size=1024,
                                                    tracing=lmbd.Tracing.ACTIVE,
                                                    environment={
@@ -99,7 +100,7 @@ class ServerlessApiStack(cdk.Stack):
                                                   entry='src/api',
                                                   index='bookings.py',
                                                   handler='lambda_handler',
-                                                  runtime=lmbd.Runtime.PYTHON_3_9,
+                                                  runtime=lmbd.Runtime.PYTHON_3_14,
                                                   memory_size=1024,
                                                   tracing=lmbd.Tracing.ACTIVE,
                                                   environment={
@@ -116,7 +117,7 @@ class ServerlessApiStack(cdk.Stack):
                                                     entry='src/api',
                                                     index='authorizer.py',
                                                     handler='lambda_handler',
-                                                    runtime=lmbd.Runtime.PYTHON_3_9,
+                                                    runtime=lmbd.Runtime.PYTHON_3_14,
                                                     memory_size=1024,
                                                     tracing=lmbd.Tracing.ACTIVE,
                                                     environment={
@@ -130,169 +131,173 @@ class ServerlessApiStack(cdk.Stack):
                                                         'AWS_XRAY_CONTEXT_MISSING': 'LOG_ERROR'
                                                     }
                                                     )
-        api_lambda_authorizer = HttpLambdaAuthorizer(authorizer_name='ApiLambdaAuthorizer',
-                                                     handler=authorizer_lambda_function,
+        api_lambda_authorizer = HttpLambdaAuthorizer('ApiLambdaAuthorizer',
+                                                     authorizer_lambda_function,
+                                                     authorizer_name='ApiLambdaAuthorizer',
                                                      identity_source=['$request.header.Authorization'])
         api_log_group = logs.LogGroup(self, 'ApiLogs', retention=logs.RetentionDays.ONE_MONTH)
         api = httpapi.HttpApi(self, 'ServiceApi',
                               default_authorizer=api_lambda_authorizer,
-                              cors_preflight={
-                                  'allow_headers': ['Content-Type', 'Authorization', 'X-Forwarded-For', 'X-Api-Key', 'X-Amz-Date', 'X-Amz-Security-Token'],
-                                  'allow_methods': [httpapi.CorsHttpMethod.GET, httpapi.CorsHttpMethod.PUT, httpapi.CorsHttpMethod.DELETE, httpapi.CorsHttpMethod.OPTIONS],
-                                  'allow_origins': ['*']
-                              }
+                              cors_preflight=httpapi.CorsPreflightOptions(
+                                  allow_headers=['Content-Type', 'Authorization', 'X-Forwarded-For', 'X-Api-Key', 'X-Amz-Date', 'X-Amz-Security-Token'],
+                                  allow_methods=[httpapi.CorsHttpMethod.GET, httpapi.CorsHttpMethod.PUT, httpapi.CorsHttpMethod.DELETE, httpapi.CorsHttpMethod.OPTIONS],
+                                  allow_origins=['*']
+                              )
                               )
         api.default_stage.node.default_child.AccessLogSettingsProperty = {
             'destination_arn': api_log_group.log_group_arn,
             'format': '{ "requestId":"$context.requestId", "ip": "$context.identity.sourceIp", "requestTime":"$context.requestTime", "httpMethod":"$context.httpMethod","routeKey":"$context.routeKey", "status":"$context.status","protocol":"$context.protocol", "integrationStatus": $context.integrationStatus, "integrationLatency": $context.integrationLatency, "responseLength":"$context.responseLength" }'
         }
+        locations_integration = HttpLambdaIntegration('LocationsIntegration', locations_lambda_function)
+        resources_integration = HttpLambdaIntegration('ResourcesIntegration', resources_lambda_function)
+        bookings_integration = HttpLambdaIntegration('BookingsIntegration', bookings_lambda_function)
         api.add_routes(path='/locations',
                        methods=[httpapi.HttpMethod.GET, httpapi.HttpMethod.PUT],
-                       integration=LambdaProxyIntegration(handler=locations_lambda_function)
+                       integration=locations_integration
                        )
         api.add_routes(path='/locations/{locationid}',
                        methods=[httpapi.HttpMethod.GET, httpapi.HttpMethod.DELETE],
-                       integration=LambdaProxyIntegration(handler=locations_lambda_function)
+                       integration=locations_integration
                        )
         api.add_routes(path='/locations/{locationid}/resources',
                        methods=[httpapi.HttpMethod.GET, httpapi.HttpMethod.PUT],
-                       integration=LambdaProxyIntegration(handler=resources_lambda_function)
+                       integration=resources_integration
                        )
         api.add_routes(path='/locations/{locationid}/resources/{resourceid}',
                        methods=[httpapi.HttpMethod.GET, httpapi.HttpMethod.DELETE],
-                       integration=LambdaProxyIntegration(handler=resources_lambda_function)
+                       integration=resources_integration
                        )
         api.add_routes(path='/locations/{locationid}/resources/{resourceid}/bookings',
                        methods=[httpapi.HttpMethod.GET],
-                       integration=LambdaProxyIntegration(handler=bookings_lambda_function)
+                       integration=bookings_integration
                        )
         api.add_routes(path='/users/{userid}/bookings',
                        methods=[httpapi.HttpMethod.GET, httpapi.HttpMethod.PUT],
-                       integration=LambdaProxyIntegration(handler=bookings_lambda_function)
+                       integration=bookings_integration
                        )
         api.add_routes(path='/users/{userid}/bookings/{bookingid}',
                        methods=[httpapi.HttpMethod.GET, httpapi.HttpMethod.DELETE],
-                       integration=LambdaProxyIntegration(handler=bookings_lambda_function)
+                       integration=bookings_integration
                        )
         # Create alarms for the API and backend
         alarms_topic = sns.Topic(self, 'AlarmsTopic')
         api_errors_alarm = cwl.Alarm(self, 'HttpApiErrorsAlarm',
                                      metric=cwl.Metric(namespace='AWS/ApiGateway',
                                                        metric_name='5XXError',
-                                                       dimensions={'ApiName': api.api_id}),
+                                                       dimensions_map={'ApiName': api.api_id},
+                                                       period=cdk.Duration.minutes(1),
+                                                       statistic='Sum'),
                                      evaluation_periods=1,
-                                     period=cdk.Duration.minutes(1),
-                                     statistic='Sum',
                                      threshold=1.0)
         api_errors_alarm.add_alarm_action(SnsAction(alarms_topic))
         authorizer_lambda_errors_alarm = cwl.Alarm(self, 'AuthorizerFunctionErrorsAlarm',
                                                    metric=cwl.Metric(namespace='AWS/Lambda',
                                                                      metric_name='Errors',
-                                                                     dimensions={
-                                                                         'FunctionName': authorizer_lambda_function.function_name}),
+                                                                     dimensions_map={
+                                                                         'FunctionName': authorizer_lambda_function.function_name},
+                                                                     period=cdk.Duration.minutes(1),
+                                                                     statistic='Sum'),
                                                    evaluation_periods=1,
-                                                   period=cdk.Duration.minutes(1),
-                                                   statistic='Sum',
                                                    threshold=1.0)
         authorizer_lambda_errors_alarm.add_alarm_action(SnsAction(alarms_topic))
         authorizer_lambda_throttling_alarm = cwl.Alarm(self, 'AuthorizerFunctionThrottlingAlarm',
                                                        metric=cwl.Metric(namespace='AWS/Lambda',
                                                                          metric_name='Throttles',
-                                                                         dimensions={
-                                                                             'FunctionName': authorizer_lambda_function.function_name}),
+                                                                         dimensions_map={
+                                                                             'FunctionName': authorizer_lambda_function.function_name},
+                                                                         period=cdk.Duration.minutes(1),
+                                                                         statistic='Sum'),
                                                        evaluation_periods=1,
-                                                       period=cdk.Duration.minutes(1),
-                                                       statistic='Sum',
                                                        threshold=1.0)
         authorizer_lambda_throttling_alarm.add_alarm_action(SnsAction(alarms_topic))
         locations_lambda_errors_alarm = cwl.Alarm(self, 'LocationsFunctionErrorsAlarm',
                                                   metric=cwl.Metric(namespace='AWS/Lambda',
                                                                     metric_name='Errors',
-                                                                    dimensions={
-                                                                        'FunctionName': locations_lambda_function.function_name}),
+                                                                    dimensions_map={
+                                                                        'FunctionName': locations_lambda_function.function_name},
+                                                                    period=cdk.Duration.minutes(1),
+                                                                    statistic='Sum'),
                                                   evaluation_periods=1,
-                                                  period=cdk.Duration.minutes(1),
-                                                  statistic='Sum',
                                                   threshold=1.0)
         locations_lambda_errors_alarm.add_alarm_action(SnsAction(alarms_topic))
         locations_lambda_throttling_alarm = cwl.Alarm(self, 'LocationsFunctionThrottlingAlarm',
                                                       metric=cwl.Metric(namespace='AWS/Lambda',
                                                                         metric_name='Throttles',
-                                                                        dimensions={
-                                                                            'FunctionName': locations_lambda_function.function_name}),
+                                                                        dimensions_map={
+                                                                            'FunctionName': locations_lambda_function.function_name},
+                                                                        period=cdk.Duration.minutes(1),
+                                                                        statistic='Sum'),
                                                       evaluation_periods=1,
-                                                      period=cdk.Duration.minutes(1),
-                                                      statistic='Sum',
                                                       threshold=1.0)
         locations_lambda_throttling_alarm.add_alarm_action(SnsAction(alarms_topic))
         resources_lambda_errors_alarm = cwl.Alarm(self, 'ResourcesFunctionErrorsAlarm',
                                                   metric=cwl.Metric(namespace='AWS/Lambda',
                                                                     metric_name='Errors',
-                                                                    dimensions={
-                                                                        'FunctionName': resources_lambda_function.function_name}),
+                                                                    dimensions_map={
+                                                                        'FunctionName': resources_lambda_function.function_name},
+                                                                    period=cdk.Duration.minutes(1),
+                                                                    statistic='Sum'),
                                                   evaluation_periods=1,
-                                                  period=cdk.Duration.minutes(1),
-                                                  statistic='Sum',
                                                   threshold=1.0)
         resources_lambda_errors_alarm.add_alarm_action(SnsAction(alarms_topic))
         resources_lambda_throttling_alarm = cwl.Alarm(self, 'ResourcesFunctionThrottlingAlarm',
                                                       metric=cwl.Metric(namespace='AWS/Lambda',
                                                                         metric_name='Throttles',
-                                                                        dimensions={
-                                                                            'FunctionName': resources_lambda_function.function_name}),
+                                                                        dimensions_map={
+                                                                            'FunctionName': resources_lambda_function.function_name},
+                                                                        period=cdk.Duration.minutes(1),
+                                                                        statistic='Sum'),
                                                       evaluation_periods=1,
-                                                      period=cdk.Duration.minutes(1),
-                                                      statistic='Sum',
                                                       threshold=1.0)
         resources_lambda_throttling_alarm.add_alarm_action(SnsAction(alarms_topic))
         bookings_lambda_errors_alarm = cwl.Alarm(self, 'BookingsFunctionErrorsAlarm',
                                                  metric=cwl.Metric(namespace='AWS/Lambda',
                                                                    metric_name='Errors',
-                                                                   dimensions={
-                                                                       'FunctionName': bookings_lambda_function.function_name}),
+                                                                   dimensions_map={
+                                                                       'FunctionName': bookings_lambda_function.function_name},
+                                                                   period=cdk.Duration.minutes(1),
+                                                                   statistic='Sum'),
                                                  evaluation_periods=1,
-                                                 period=cdk.Duration.minutes(1),
-                                                 statistic='Sum',
                                                  threshold=1.0)
         bookings_lambda_errors_alarm.add_alarm_action(SnsAction(alarms_topic))
         bookings_lambda_throttling_alarm = cwl.Alarm(self, 'BookingsFunctionThrottlingAlarm',
                                                      metric=cwl.Metric(namespace='AWS/Lambda',
                                                                        metric_name='Throttles',
-                                                                       dimensions={
-                                                                           'FunctionName': bookings_lambda_function.function_name}),
+                                                                       dimensions_map={
+                                                                           'FunctionName': bookings_lambda_function.function_name},
+                                                                       period=cdk.Duration.minutes(1),
+                                                                       statistic='Sum'),
                                                      evaluation_periods=1,
-                                                     period=cdk.Duration.minutes(1),
-                                                     statistic='Sum',
                                                      threshold=1.0)
         bookings_lambda_throttling_alarm.add_alarm_action(SnsAction(alarms_topic))
         locations_table_throttling_alarm = cwl.Alarm(self, 'LocationsDynamoDBThrottlingAlarm',
                                                      metric=cwl.Metric(namespace='AWS/DynamoDB',
                                                                        metric_name='ThrottledRequests',
-                                                                       dimensions={
-                                                                           'FunctionName': locations_table.table_name}),
+                                                                       dimensions_map={
+                                                                           'FunctionName': locations_table.table_name},
+                                                                       period=cdk.Duration.minutes(1),
+                                                                       statistic='Sum'),
                                                      evaluation_periods=1,
-                                                     period=cdk.Duration.minutes(1),
-                                                     statistic='Sum',
                                                      threshold=1.0)
         locations_table_throttling_alarm.add_alarm_action(SnsAction(alarms_topic))
         resources_table_throttling_alarm = cwl.Alarm(self, 'ResourcesDynamoDBThrottlingAlarm',
                                                      metric=cwl.Metric(namespace='AWS/DynamoDB',
                                                                        metric_name='ThrottledRequests',
-                                                                       dimensions={
-                                                                           'FunctionName': resources_table.table_name}),
+                                                                       dimensions_map={
+                                                                           'FunctionName': resources_table.table_name},
+                                                                       period=cdk.Duration.minutes(1),
+                                                                       statistic='Sum'),
                                                      evaluation_periods=1,
-                                                     period=cdk.Duration.minutes(1),
-                                                     statistic='Sum',
                                                      threshold=1.0)
         resources_table_throttling_alarm.add_alarm_action(SnsAction(alarms_topic))
         bookings_table_throttling_alarm = cwl.Alarm(self, 'BookingsDynamoDBThrottlingAlarm',
                                                     metric=cwl.Metric(namespace='AWS/DynamoDB',
                                                                       metric_name='ThrottledRequests',
-                                                                      dimensions={
-                                                                          'FunctionName': bookings_table.table_name}),
+                                                                      dimensions_map={
+                                                                          'FunctionName': bookings_table.table_name},
+                                                                      period=cdk.Duration.minutes(1),
+                                                                      statistic='Sum'),
                                                     evaluation_periods=1,
-                                                    period=cdk.Duration.minutes(1),
-                                                    statistic='Sum',
                                                     threshold=1.0)
         bookings_table_throttling_alarm.add_alarm_action(SnsAction(alarms_topic))
         # Create dashboard
@@ -306,7 +311,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace=self.stack_name,
                                     metric_name='ProcessedBookings',
-                                    dimensions={
+                                    dimensions_map={
                                         'ServiceName': bookings_lambda_function.function_name,
                                         'LogGroup': bookings_lambda_function.function_name,
                                         'ServiceType': 'AWS::Lambda::Function',
@@ -319,7 +324,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace=self.stack_name,
                                     metric_name='ProcessedLocations',
-                                    dimensions={
+                                    dimensions_map={
                                         'ServiceName': locations_lambda_function.function_name,
                                         'LogGroup': locations_lambda_function.function_name,
                                         'ServiceType': 'AWS::Lambda::Function',
@@ -332,7 +337,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace=self.stack_name,
                                     metric_name='ProcessedResources',
-                                    dimensions={
+                                    dimensions_map={
                                         'ServiceName': resources_lambda_function.function_name,
                                         'LogGroup': resources_lambda_function.function_name,
                                         'ServiceType': 'AWS::Lambda::Function',
@@ -351,21 +356,21 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/ApiGateway',
                                     metric_name='DataProcessed',
-                                    dimensions={'ApiId': api.api_id},
+                                    dimensions_map={'ApiId': api.api_id},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
                                 ),
                                 cwl.Metric(
                                     namespace='AWS/ApiGateway',
                                     metric_name='IntegrationLatency',
-                                    dimensions={'ApiId': api.api_id},
+                                    dimensions_map={'ApiId': api.api_id},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(1)
                                 ),
                                 cwl.Metric(
                                     namespace='AWS/ApiGateway',
                                     metric_name='Latency',
-                                    dimensions={'ApiId': api.api_id},
+                                    dimensions_map={'ApiId': api.api_id},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(1)
                                 ),
@@ -374,21 +379,21 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/ApiGateway',
                                     metric_name='4xx',
-                                    dimensions={'ApiId': api.api_id},
+                                    dimensions_map={'ApiId': api.api_id},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
                                 ),
                                 cwl.Metric(
                                     namespace='AWS/ApiGateway',
                                     metric_name='5xx',
-                                    dimensions={'ApiId': api.api_id},
+                                    dimensions_map={'ApiId': api.api_id},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
                                 ),
                                 cwl.Metric(
                                     namespace='AWS/ApiGateway',
                                     metric_name='Count',
-                                    dimensions={'ApiId': api.api_id},
+                                    dimensions_map={'ApiId': api.api_id},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
                                 ),
@@ -403,7 +408,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Invocations',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': locations_lambda_function.function_name},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
@@ -411,7 +416,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Errors',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': locations_lambda_function.function_name},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
@@ -419,7 +424,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Throttles',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': locations_lambda_function.function_name},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
@@ -427,7 +432,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Duration',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': locations_lambda_function.function_name},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(1)
@@ -435,7 +440,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='ConcurrentExecutions',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': locations_lambda_function.function_name},
                                     statistic='Maximum',
                                     period=cdk.Duration.minutes(1)
@@ -449,7 +454,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Invocations',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': resources_lambda_function.function_name},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
@@ -457,7 +462,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Errors',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': resources_lambda_function.function_name},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
@@ -465,7 +470,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Throttles',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': resources_lambda_function.function_name},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
@@ -473,7 +478,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Duration',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': resources_lambda_function.function_name},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(1)
@@ -481,7 +486,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='ConcurrentExecutions',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': resources_lambda_function.function_name},
                                     statistic='Maximum',
                                     period=cdk.Duration.minutes(1)
@@ -495,7 +500,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Invocations',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': bookings_lambda_function.function_name},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
@@ -503,7 +508,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Errors',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': bookings_lambda_function.function_name},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
@@ -511,7 +516,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Throttles',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': bookings_lambda_function.function_name},
                                     statistic='Sum',
                                     period=cdk.Duration.minutes(1)
@@ -519,7 +524,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='Duration',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': bookings_lambda_function.function_name},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(1)
@@ -527,7 +532,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/Lambda',
                                     metric_name='ConcurrentExecutions',
-                                    dimensions={
+                                    dimensions_map={
                                         'FunctionName': bookings_lambda_function.function_name},
                                     statistic='Maximum',
                                     period=cdk.Duration.minutes(1)
@@ -543,7 +548,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ConsumedReadCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': locations_table.table_name},
                                     statistic='Maximum',
                                     period=cdk.Duration.minutes(1)
@@ -551,7 +556,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ConsumedWriteCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': locations_table.table_name},
                                     statistic='Maximum',
                                     period=cdk.Duration.minutes(1)
@@ -559,7 +564,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ProvisionedReadCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': locations_table.table_name},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(5)
@@ -567,7 +572,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ProvisionedWriteCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': locations_table.table_name},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(5)
@@ -581,7 +586,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ConsumedReadCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': resources_table.table_name},
                                     statistic='Maximum',
                                     period=cdk.Duration.minutes(1)
@@ -589,7 +594,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ConsumedWriteCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': resources_table.table_name},
                                     statistic='Maximum',
                                     period=cdk.Duration.minutes(1)
@@ -597,7 +602,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ProvisionedReadCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': resources_table.table_name},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(5)
@@ -605,7 +610,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ProvisionedWriteCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': resources_table.table_name},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(5)
@@ -619,7 +624,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ConsumedReadCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': bookings_table.table_name},
                                     statistic='Maximum',
                                     period=cdk.Duration.minutes(1)
@@ -627,7 +632,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ConsumedWriteCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': bookings_table.table_name},
                                     statistic='Maximum',
                                     period=cdk.Duration.minutes(1)
@@ -635,7 +640,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ProvisionedReadCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': bookings_table.table_name},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(5)
@@ -643,7 +648,7 @@ class ServerlessApiStack(cdk.Stack):
                                 cwl.Metric(
                                     namespace='AWS/DynamoDB',
                                     metric_name='ProvisionedWriteCapacityUnits',
-                                    dimensions={
+                                    dimensions_map={
                                         'TableName': bookings_table.table_name},
                                     statistic='Average',
                                     period=cdk.Duration.minutes(5)

@@ -140,7 +140,7 @@ def test_allow_put_resource_by_administrative_user(global_config):
     data = json.loads(response.text)
     assert data['name'] == new_resource['name']
     assert data['locationid'] == new_location_id
-    global new_resource_id, new_booking
+    global new_resource_id
     new_resource_id = data['resourceid']
     new_booking['resourceid'] = data['resourceid']
 

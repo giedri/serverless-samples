@@ -110,7 +110,7 @@ Resources:
     Properties:
       Description: Kinesis Firehose data transformation function
       Handler: src/enricher.lambda_handler
-      Runtime: python3.9
+      Runtime: python3.14
       MemorySize: 128
       Timeout: 100
       Tracing: Active

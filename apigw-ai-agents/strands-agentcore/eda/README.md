@@ -24,7 +24,7 @@ The solution consists of:
 
 - AWS CLI installed and configured
 - AWS SAM CLI installed
-- Python 3.13
+- Python 3.14
 - An existing AgentCore agent deployment with the API Inspector agent
 - Amazon SES with verified address or domain
 

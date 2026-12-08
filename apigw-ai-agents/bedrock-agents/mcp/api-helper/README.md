@@ -12,7 +12,7 @@ API Helper is an Amazon Q extension that provides expert guidance and tools for 
 
 ### Prerequisites
 
-- Python 3.13 or higher
+- Python 3.14 or higher
 - AWS CLI configured with appropriate permissions
 - Amazon Bedrock agents configured and accessible
 

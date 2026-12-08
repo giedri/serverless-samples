@@ -10,7 +10,7 @@ from aws_cdk import (
     aws_apigateway as apigw,
     aws_lambda as _lambda,
     aws_lambda_event_sources as lambda_event_source, 
-    Aws, Stack,
+    Aws,
     BundlingOptions,
     aws_dynamodb as ddb, 
     aws_s3 as s3,
@@ -46,7 +46,7 @@ class APIgwQueueIngestionStack(Stack):
 
         #Create an API GW Rest API
         base_api= APIgwQueueIngestionStack.create_rest_api_base(self,authorizer)
-        api_resource = APIgwQueueIngestionStack.create_rest_api_submit_job(self,base_api,rest_api_role, job_request_queue)
+        APIgwQueueIngestionStack.create_rest_api_submit_job(self,base_api,rest_api_role, job_request_queue)
 
         #Create S3 Bucket 
         job_output_payload_s3 =APIgwQueueIngestionStack.create_job_output_payload_s3(self)
@@ -110,10 +110,10 @@ class APIgwQueueIngestionStack(Stack):
         #create LambdaAuthorizer Function
         api_lambda_authorizer = _lambda.Function(this,'AuthorizerFunction-',
             handler='authorizer.lambda_handler',
-            runtime=_lambda.Runtime.PYTHON_3_9,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_asset("src/api",
                 bundling=BundlingOptions(
-                    image=_lambda.Runtime.PYTHON_3_9.bundling_image,
+                    image=_lambda.Runtime.PYTHON_3_14.bundling_image,
                     command=["bash", "-c", "pip install -r requirements.txt -t /asset-output && cp -au . /asset-output"
                     ]
                 )
@@ -223,7 +223,7 @@ class APIgwQueueIngestionStack(Stack):
         #Creating Lambda function that will be triggered by the SQS Queue
         sqs_processor_lambda = _lambda.Function(this,'SQSMessageProcessorFunction',
             handler='sqs_processor.lambda_handler',
-            runtime=_lambda.Runtime.PYTHON_3_9,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_asset('src/api'),
             timeout=cdk.Duration.seconds(180),            
             environment={
@@ -244,7 +244,7 @@ class APIgwQueueIngestionStack(Stack):
         #Creating batch simulator Lambda function that will create weather data and store in S3 Bucket
         batch_simulator_lambda = _lambda.Function(this,'BatchSimulatorFunction',
             handler='batch_simulator.lambda_handler',
-            runtime=_lambda.Runtime.PYTHON_3_9,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_asset('src/api'),
             timeout=cdk.Duration.seconds(120),
             environment={
@@ -268,7 +268,7 @@ class APIgwQueueIngestionStack(Stack):
     def create_get_job_status_function(this, sqs_msg_store_ddb_tbl)->None :
         get_job_status_lambda = _lambda.Function(this,'GetJobStatusFunction',
             handler='get_job_status.lambda_handler',
-            runtime=_lambda.Runtime.PYTHON_3_9,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_asset('src/api'),
             environment={
                         'SQS_MESSAGE_STORE_TABLE_NAME':sqs_msg_store_ddb_tbl.table_name

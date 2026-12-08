@@ -20,7 +20,7 @@ admin_group_name = os.getenv('ADMIN_GROUP_NAME', None)
 
 
 def validate_token(token, region):
-    global keys, is_cold_start, user_pool_id, app_client_id
+    global keys, is_cold_start
     
     if is_cold_start:
         keys_url = f'https://cognito-idp.{region}.amazonaws.com/{user_pool_id}/.well-known/jwks.json'
@@ -68,7 +68,6 @@ def validate_token(token, region):
 
 
 def lambda_handler(event, context):
-    global admin_group_name
     print(event)
     # print("Client token: " + event['authorizationToken'])
     # print("Method ARN: " + event['methodArn'])
@@ -121,7 +120,7 @@ class AuthPolicy(object):
     """The principal used for the policy, this should be a unique identifier for the end user."""
     version = "2012-10-17"
     """The policy version used for the evaluation. This should always be '2012-10-17'"""
-    pathRegex = "^[/.a-zA-Z0-9-\*]+$"
+    pathRegex = r"^[/.a-zA-Z0-9-\*]+$"
     """The regular expression used to validate resource paths for the policy"""
 
     """these are the internal lists of allowed and denied methods. These are lists

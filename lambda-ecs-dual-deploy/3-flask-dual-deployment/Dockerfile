@@ -3,8 +3,8 @@
 
 # Define global args
 ARG FUNCTION_DIR="/home/app/"
-ARG RUNTIME_VERSION="3.9"
-ARG DISTRO_VERSION="3.12"
+ARG RUNTIME_VERSION="3.14"
+ARG DISTRO_VERSION="3.23"
 
 # Stage 1 -bundle base image + runtime 
 FROM python:${RUNTIME_VERSION}-alpine${DISTRO_VERSION} AS python-alpine
@@ -14,7 +14,7 @@ RUN apk add --no-cache libstdc++
 FROM python-alpine AS build-image
 ARG FUNCTION_DIR
 # Install aws-lambda-cpp build dependencies
-RUN apk add --no-cache build-base libtool autoconf automake libexecinfo-dev make cmake libcurl 
+RUN apk add --no-cache build-base libtool autoconf automake make cmake libcurl 
 # Create function directory
 RUN mkdir -p ${FUNCTION_DIR}
 # Install Lambda Runtime Interface Client for Python

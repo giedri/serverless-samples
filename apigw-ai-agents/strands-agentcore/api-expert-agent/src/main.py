@@ -1,7 +1,7 @@
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. 
 # SPDX-License-Identifier: MIT-0
 
-from strands import Agent, tool
+from strands import Agent
 from strands_tools import retrieve
 from bedrock_agentcore.runtime import BedrockAgentCoreApp
 from tools import api_account_info_retriever, api_configuration_retriever

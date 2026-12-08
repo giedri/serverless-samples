@@ -101,7 +101,7 @@ def update_readme_api_definition():
     # check if API definition upload request succeeded
     try:
         response.raise_for_status()
-    except requests.exceptions.HTTPError as e:
+    except requests.exceptions.HTTPError:
         # log request information for troubleshooting
         print("URL: " + url)
         # uncomment following line in case you will need to troublesoot authentication errors. Keep in mind that senstive information will be stored in your logs
@@ -129,7 +129,7 @@ def delete_readme_api_definition():
     # check if request succeeded
     try:
         response.raise_for_status()
-    except requests.exceptions.HTTPError as e:
+    except requests.exceptions.HTTPError:
         # log request information for troubleshooting
         print("URL: " + url)
         # uncomment following line in case you will need to troublesoot authentication errors. Keep in mind that senstive information will be stored in your logs

@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: MIT-0
 
 #!/usr/bin/env python3
-import os
-from random import *
 import aws_cdk as cdk
 
 from lib.apigw_queue_ingestion import APIgwQueueIngestionStack

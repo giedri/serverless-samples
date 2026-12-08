@@ -4,14 +4,10 @@
 import json
 import os
 from contextlib import contextmanager
-import mock
 from unittest.mock import patch
 import boto3
-import pytest
-import io
 from moto import mock_aws
 
-from botocore.response import StreamingBody
 
 SQS_MESSAGE_STORE_TABLE_NAME = 'SQS_MESSAGE_STORE_TEST'
 BATCH_SIMULATOR_BUCKET_NAME = 'BATCH_SIMULATOR_TEST_BUCKET'
@@ -108,5 +104,5 @@ def store_mock_job_record(mock_job_url_parameter, mock_job_status):
         "jobPayloadKey":mock_job_url_parameter,
         "jobRequestId":mock_job_url_parameter
     }    
-    response= mock_dynamodb_table.put_item(Item=mock_job_record)
+    mock_dynamodb_table.put_item(Item=mock_job_record)
 

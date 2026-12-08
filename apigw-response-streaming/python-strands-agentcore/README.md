@@ -33,8 +33,10 @@ The deployment script uses the following environment variables:
 |----------|---------|-------------|
 | `AGENT_NAME` | `api_streaming_sample_agent` | Name of the agent |
 | `ENTRYPOINT` | `src/agent.py` | Python file containing agent code |
-| `PYTHON_RUNTIME` | `PYTHON_3_13` | Python runtime version |
+| `PYTHON_RUNTIME` | `PYTHON_3_14` | Python runtime version (AgentCore managed runtime) |
 | `AWS_REGION` | `us-east-1` | AWS region for deployment |
+
+> **Note:** The AgentCore Runtime API accepts `PYTHON_3_14`. If your installed `bedrock-agentcore-starter-toolkit` version rejects it in `agentcore configure --runtime` (version 0.3.14 only validates `PYTHON_3_10` to `PYTHON_3_13`), upgrade the toolkit or temporarily set `PYTHON_RUNTIME=PYTHON_3_13`.
 
 Create `.env` file and update it as needed:
 

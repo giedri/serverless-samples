@@ -62,7 +62,7 @@ Resources:
       Timeout: 300
       CodeUri: src/
       Handler: run.sh
-      Runtime: python3.13
+      Runtime: python3.14
       MemorySize: 512
       Environment:
         Variables:

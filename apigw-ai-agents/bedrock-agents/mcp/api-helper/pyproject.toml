@@ -3,10 +3,10 @@ name = "api-helper"
 version = "0.1.0"
 description = "API development, operations, management, and governance expert"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "boto3>=1.37.26",
-    "mcp>=1.6.0",
+    "mcp>=1.6.0,<2",
 ]
 
 [build-system]

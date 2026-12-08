@@ -128,7 +128,6 @@ def clear_dynamo_tables():
 
 @pytest.fixture(scope='session')
 def global_config(request):
-    global globalConfig
     # load outputs of the stacks to test
     globalConfig.update(get_stack_outputs(APPLICATION_STACK_NAME))
     globalConfig.update(get_stack_outputs(globalConfig['ApiAuthCognitoStackName']))

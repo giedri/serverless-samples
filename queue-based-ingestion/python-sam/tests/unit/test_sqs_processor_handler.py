@@ -7,7 +7,6 @@ from contextlib import contextmanager
 import mock
 from unittest.mock import patch
 import boto3
-import pytest
 import io
 from moto import mock_aws
 from botocore.response import StreamingBody

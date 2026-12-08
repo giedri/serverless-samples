@@ -4,11 +4,8 @@
 import json
 import os
 from contextlib import contextmanager
-import mock
 from unittest.mock import patch
 import boto3
-import pytest
-import io
 from moto import mock_aws
 
 BATCH_SIMULATOR_BUCKET_NAME = 'BATCH_SIMULATOR_TEST_BUCKET'
