@@ -1,5 +1,5 @@
 pytest
-pytest-freezegun
+pytest-freezer
 pytest-asyncio
 moto
 boto3 >=1.26

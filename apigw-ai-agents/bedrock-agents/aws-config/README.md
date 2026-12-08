@@ -34,7 +34,7 @@ The solution consists of:
 
 - AWS CLI installed and configured
 - AWS SAM CLI installed
-- Python 3.13
+- Python 3.14
 - AWS Config enabled in your account
 - An existing Amazon Bedrock Agent deployment with the API Inspector agent (referenced in the template parameters, see [IaC deployment instructions](../iac/README.md))
 - An existing API Gateway Configuration Retrieval tool (Lambda function) deployed (see [tools deployment instructions](../tools/README.md))

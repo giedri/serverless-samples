@@ -12,5 +12,11 @@ provider "aws" {
 }
 
 terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 6.21.0" # first release that accepts the python3.14 Lambda runtime
+    }
+  }
   backend "s3" {}
 }

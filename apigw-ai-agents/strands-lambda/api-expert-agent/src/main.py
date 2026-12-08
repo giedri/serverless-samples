@@ -1,7 +1,7 @@
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. 
 # SPDX-License-Identifier: MIT-0
 
-from strands import Agent, tool
+from strands import Agent
 from strands_tools import retrieve
 import logging
 import json

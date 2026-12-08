@@ -130,10 +130,10 @@ def place_order():
 
         # process payment
         order_data['order_date'] = datetime.now(timezone.utc).isoformat()
-        payment = process_payment(username, order_data['amount'])
+        process_payment(username, order_data['amount'])
 
         # publish to fulfillment service
-        fulfillment = publish_to_fulfillment_service(
+        publish_to_fulfillment_service(
             order_data['order_id'], order_data['item'], order_data['order_date'])
     except Exception as e:
         logger.error(e)

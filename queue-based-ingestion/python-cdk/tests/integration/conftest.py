@@ -95,13 +95,12 @@ def create_cognito_accounts(cognito_stack_name):
 
 def clear_dynamo_tables():
     # clear all data from the tables that will be used for testing
-    dbd_client = boto3.client('dynamodb')
+    boto3.client('dynamodb')
     return
 
 
 @pytest.fixture(scope='session')
 def global_config(request):
-    global globalConfig
     # load outputs of the stacks to test
     print("int test starting....")
     print(APPLICATION_STACK_NAME)

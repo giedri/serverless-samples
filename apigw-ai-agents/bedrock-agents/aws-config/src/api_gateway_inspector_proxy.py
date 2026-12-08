@@ -123,7 +123,7 @@ def lambda_handler(event, context):
             # If there are any recommendations, mark as NON_COMPLIANT
             if recommendations_text:
                 compliance_type = 'NON_COMPLIANT'
-                annotation = f'API Gateway inspection found issues that need attention.'
+                annotation = 'API Gateway inspection found issues that need attention.'
             else:
                 compliance_type = 'COMPLIANT'
                 annotation = 'No issues found in API Gateway configuration.'

@@ -22,7 +22,7 @@ variable "environment" {
 variable "lambda_python_runtime" {
   description = "python runtime for lambda function"
   type        = string
-  default     = "python3.12"
+  default     = "python3.14"
 }
 
 variable "lambda_memory_size" {

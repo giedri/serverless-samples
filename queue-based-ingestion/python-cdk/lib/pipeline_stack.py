@@ -5,12 +5,9 @@ import aws_cdk as cdk
 from aws_cdk import (
     Stack,
     aws_iam as iam,
-     Stack,
     Stage,
-    aws_codepipeline as codepipeline,
     pipelines,
-    aws_codecommit as codecommit ,
-    aws_codepipeline_actions as codepipeline_actions
+    aws_codecommit as codecommit
 )
 
 from aws_cdk.pipelines import CodePipeline
@@ -46,7 +43,6 @@ class ApiPipelineStack(Stack):
                 self, 'CodeCommitRepo',
             repository_name= CODECOMMIT_REPO_NAME
         )
-        source_output = codepipeline.Artifact()
         
         source_repo = pipelines.CodePipelineSource.code_commit(
                                 repository, 
@@ -115,7 +111,7 @@ class ApiPipelineStack(Stack):
         
         manual_approval_step= pipelines.ManualApprovalStep('ApproveProductionDeployment')
 
-        pipeline_deployment_stage = pipeline.add_stage(deployment_stage,
+        pipeline.add_stage(deployment_stage,
             pre=[
                 manual_approval_step
             ]

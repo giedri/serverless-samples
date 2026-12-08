@@ -21,7 +21,7 @@ Resources:
     Properties:
       CodeUri: src/
       Handler: app.lambda_handler
-      Runtime: python3.9
+      Runtime: python3.14
       MemorySize: 512
       Timeout: 300 # 5 minutes
       Policies:

@@ -1,10 +1,9 @@
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. 
 # SPDX-License-Identifier: MIT-0
 
-from strands import Agent, tool
+from strands import Agent
 from strands_tools import handoff_to_user
 import logging
-import json
 import os
 
 bedrock_model=os.environ.get("BEDROCK_MODEL", "amazon.nova-pro-v1:0")
@@ -209,7 +208,6 @@ def main():
             print("No request provided. Exiting.")
             return
         
-        request_event = {"request": user_request}
         print(f"Processing request: {user_request}")
         print("-" * 50)
 

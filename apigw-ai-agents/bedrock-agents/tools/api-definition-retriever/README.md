@@ -17,7 +17,7 @@ api-definition-retriever/
 
 ## Prerequisites
 
-- [Python](https://www.python.org/) (v3.9 or later)
+- [Python](https://www.python.org/) (v3.14 or later)
 - [AWS CLI](https://aws.amazon.com/cli/) configured with appropriate credentials
 - [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-install.html)
 

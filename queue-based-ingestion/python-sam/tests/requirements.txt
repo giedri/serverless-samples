@@ -6,4 +6,4 @@ aws-embedded-metrics
 mock
 moto
 pytest
-pytest-freezegun
+pytest-freezer

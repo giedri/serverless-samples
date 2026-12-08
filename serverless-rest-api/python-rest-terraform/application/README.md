@@ -67,7 +67,7 @@ No requirements.
 | <a name="input_cognito_stack_name"></a> [cognito\_stack\_name](#input\_cognito\_stack\_name) | an environment name for Cognito stack | `string` | n/a | yes |
 | <a name="input_environment"></a> [environment](#input\_environment) | environment name | `string` | n/a | yes |
 | <a name="input_lambda_memory_size"></a> [lambda\_memory\_size](#input\_lambda\_memory\_size) | memory size for lambda function | `number` | `128` | no |
-| <a name="input_lambda_python_runtime"></a> [lambda\_python\_runtime](#input\_lambda\_python\_runtime) | python runtime for lambda function | `string` | `"python3.12"` | no |
+| <a name="input_lambda_python_runtime"></a> [lambda\_python\_runtime](#input\_lambda\_python\_runtime) | python runtime for lambda function | `string` | `"python3.14"` | no |
 | <a name="input_lambda_timeout"></a> [lambda\_timeout](#input\_lambda\_timeout) | timeout for lambda function | `number` | `100` | no |
 | <a name="input_region"></a> [region](#input\_region) | AWS region to deploy serverless application in | `string` | n/a | yes |
 | <a name="input_serverless_application_name"></a> [serverless\_application\_name](#input\_serverless\_application\_name) | application name | `string` | n/a | yes |

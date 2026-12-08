@@ -9,8 +9,8 @@ This module provides functionality to retrieve AWS API Gateway account-level con
 """
 
 import logging
-from typing import Dict, Any, Optional
-from strands import Agent, tool
+from typing import Dict, Any
+from strands import tool
 import boto3
 import os
 from botocore.exceptions import ClientError

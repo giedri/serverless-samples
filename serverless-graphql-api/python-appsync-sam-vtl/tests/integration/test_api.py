@@ -8,7 +8,7 @@ import requests
 import websocket
 import threading
 import time
-from base64 import b64encode, decode
+from base64 import b64encode
 from uuid import uuid4
 
 new_location_id = ""
@@ -71,7 +71,6 @@ class AppSyncTestSubscriber:
         self.websocket_application_thread = None
         self.subscription_messages = []
         self.subscription_errors = []
-        subscription_query = ''
         self.appsync_subscription_id = str(uuid4())
         self.subscription_query = query
         self.appsync_host = global_config["APIEndpoint"].replace('https://', '').replace('/graphql', '')
@@ -273,7 +272,7 @@ def test_allow_put_resource_by_administrative_user(global_config):
     data = json.loads(response.text)['data']
     assert data['createResource']['name'] == new_resource['name']
     assert data['createResource']['locationid'] == new_location_id
-    global new_resource_id, new_booking
+    global new_resource_id
     new_resource_id = data['createResource']['resourceid']
     new_booking['resourceid'] = data['createResource']['resourceid']
 
@@ -482,7 +481,6 @@ def test_deleting_location_by_administrative_user(global_config):
 
 
 def test_location_created_subscription_results(global_config):
-    global location_created_subscriber, new_location_id, new_location
     location_created_subscriber.close()
     assert len(location_created_subscriber.subscription_messages) > 1
     data = json.loads(location_created_subscriber.subscription_messages[1])
@@ -494,7 +492,6 @@ def test_location_created_subscription_results(global_config):
 
 
 def test_resource_created_subscription_results(global_config):
-    global resource_created_subscriber, new_resource_id, new_resource
     resource_created_subscriber.close()
     assert len(resource_created_subscriber.subscription_messages) > 1
     data = json.loads(resource_created_subscriber.subscription_messages[1])
@@ -507,7 +504,6 @@ def test_resource_created_subscription_results(global_config):
 
 
 def test_booking_created_subscription_results(global_config):
-    global booking_created_subscriber, new_booking_id, new_resource_id
     booking_created_subscriber.close()
     assert len(booking_created_subscriber.subscription_messages) > 1
     data = json.loads(booking_created_subscriber.subscription_messages[1])

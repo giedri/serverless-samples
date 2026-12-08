@@ -14,7 +14,7 @@ def test_access_to_the_api_without_authentication(global_config):
     assert response.status_code == 403
 
 def test_allow_submit_job_api(global_config):
-    api_url = global_config["APIEndpointURL"] + f'submit-job-request'
+    api_url = global_config["APIEndpointURL"] + 'submit-job-request'
     response = requests.post(
         api_url,
         data=json.dumps(new_job_request),

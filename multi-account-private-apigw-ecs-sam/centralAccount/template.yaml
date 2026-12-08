@@ -185,7 +185,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Handler: index.handler
-      Runtime: python3.9
+      Runtime: python3.14
       Timeout: 10
       Architectures:
         - arm64

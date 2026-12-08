@@ -15,7 +15,7 @@ This project demonstrates how to create an AWS Lambda function in Python that us
 ## Prerequisites
 
 - AWS SAM CLI installed
-- Python 3.12 or later
+- Python 3.14 or later
 - Access to Amazon Bedrock models
 
 ## Deployment

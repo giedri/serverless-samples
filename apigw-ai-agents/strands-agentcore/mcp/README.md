@@ -13,7 +13,7 @@ API Helper is an Amazon Q and Kiro extension that provides expert guidance and t
 
 ### Prerequisites
 
-- Python 3.13 or higher
+- Python 3.14 or higher
 - [uv](https://docs.astral.sh/uv/) - Fast Python package manager
 - AWS CLI configured with appropriate permissions
 - Amazon Bedrock agents configured and accessible

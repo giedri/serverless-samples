@@ -78,10 +78,12 @@ agentcore status --agent api-expert-agent
 |----------|---------|-------------|
 | `AGENT_NAME` | `api_expert_agent` | Name of the agent |
 | `ENTRYPOINT` | `src/main.py` | Python file containing agent code |
-| `PYTHON_RUNTIME` | `PYTHON_3_13` | Python runtime version |
+| `PYTHON_RUNTIME` | `PYTHON_3_14` | Python runtime version (AgentCore managed runtime) |
 | `AWS_REGION` | `us-east-1` | AWS region for deployment |
 | `BEDROCK_MODEL` | `us.anthropic.claude-sonnet-4-20250514-v1:0` | Bedrock model to use |
 | `KB_ID` | _(empty)_ | Knowledge Base ID (optional) |
+
+> **Note:** The AgentCore Runtime API accepts `PYTHON_3_14`. If your installed `bedrock-agentcore-starter-toolkit` version rejects it in `agentcore configure --runtime` (version 0.3.14 only validates `PYTHON_3_10` to `PYTHON_3_13`), upgrade the toolkit or temporarily set `PYTHON_RUNTIME=PYTHON_3_13`.
 
 ### IAM Permissions
 

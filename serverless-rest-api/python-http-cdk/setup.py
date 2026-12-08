@@ -18,10 +18,11 @@ setuptools.setup(
     packages=setuptools.find_packages(where="lib"),
 
     install_requires=[
-        "aws-cdk.core>=1.107.0"
+        "aws-cdk-lib>=2.278.0",
+        "constructs>=10.0.0,<11.0.0",
     ],
 
-    python_requires=">=3.6",
+    python_requires=">=3.14",
 
     classifiers=[
         "Development Status :: 5 - Production/Stable",
@@ -30,9 +31,7 @@ setuptools.setup(
 
         "Programming Language :: JavaScript",
         "Programming Language :: Python :: 3 :: Only",
-        "Programming Language :: Python :: 3.6",
-        "Programming Language :: Python :: 3.7",
-        "Programming Language :: Python :: 3.8",
+        "Programming Language :: Python :: 3.14",
 
         "Topic :: Software Development :: Code Generators",
         "Topic :: Utilities",

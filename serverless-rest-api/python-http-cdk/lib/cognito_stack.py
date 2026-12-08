@@ -1,16 +1,17 @@
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 # SPDX-License-Identifier: MIT-0
 
+import aws_cdk as cdk
 from aws_cdk import (
-    core as cdk,
     aws_cognito as cognito
 )
 from aws_cdk.aws_cognito import CfnUserPool, CfnUserPoolClient
+from constructs import Construct
 
 
 class CognitoStack(cdk.Stack):
 
-    def __init__(self, scope: cdk.Construct, construct_id: str, admin_group_name="apiAdmins", **kwargs) -> None:
+    def __init__(self, scope: Construct, construct_id: str, admin_group_name="apiAdmins", **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
         user_pool = CfnUserPool(

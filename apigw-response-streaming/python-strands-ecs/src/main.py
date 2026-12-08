@@ -4,7 +4,6 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
 from strands import Agent
-import asyncio
 import json
 
 app = FastAPI()

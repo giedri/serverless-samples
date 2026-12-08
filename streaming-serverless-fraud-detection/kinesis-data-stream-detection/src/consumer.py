@@ -20,7 +20,7 @@ def lambda_handler(event, context):
         batch_data_array.append (json.loads(payload))
     
     #print(batch_data_array)
-    response = client.start_execution(
+    client.start_execution(
         stateMachineArn=FRAUD_DETECTION_WORKFLOW,
         name=context.aws_request_id,
         input=json.dumps(batch_data_array)
